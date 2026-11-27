@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دليل مواصلات طوكيو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact station signage — helpful like a good station attendant.
+   IDEA: a Tokyo subway sign / line map: white field, numbered station roundels, line colours.
+   PICTURE: line-coloured route ribbons on each card + a schematic map of the network we use.
+   COLOUR and TYPE: white/ink ground, each line's official colour as accent; IBM Plex Sans Arabic + Noto Sans JP.
+   LAYOUT: one column, phone first; sticky tabs; floating "how do I get back" button. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#121417,#eef1f4);--mut:light-dark(#5c6670,#9aa6b2);--line:light-dark(#e3e7ec,#262c33);--card:light-dark(#f6f8fa,#171b21);--acc:#B6007A;--ok:light-dark(#0a7d4f,#4fd39a);--warn:light-dark(#9a5b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.ja{font-family:"Noto Sans JP",sans-serif;font-weight:500}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,8vw,44px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 12px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:inherit}
+.mut{color:var(--mut)}
+.small{font-size:13.5px}
+header.top{border-bottom:6px solid transparent;border-image:linear-gradient(90deg,#B6007A 0 25%,#9CAEB7 25% 50%,#E85298 50% 75%,#80C241 75%) 1}
+.hotel{display:grid;gap:10px;margin-top:14px;background:var(--card);border-radius:16px;padding:14px}
+.hotel .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;font-size:13.5px;white-space:nowrap;background:var(--bg)}
+.rd{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;border:4px solid var(--c,#888);background:#fff;color:#111;font:700 11px/1 "Noto Sans JP",sans-serif;direction:ltr;flex:none}
+.rd.sm{min-width:26px;height:26px;border-width:3px;font-size:9.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px "IBM Plex Sans Arabic",sans-serif;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.g{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.btn.dan{color:#c62828;border-color:currentColor}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+nav.tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(5vw,12px);overflow-x:auto}
+.tab{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:var(--mut);font:500 15px "IBM Plex Sans Arabic",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.tab[aria-current=true]{background:var(--ink);color:var(--bg)}
+section.view{display:none}section.view.on{display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tools input{flex:1 1 220px}
+input,select,textarea{font:16px "IBM Plex Sans Arabic",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:110px;line-height:1.5}
+.list{display:grid;gap:12px}
+.card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
+.card>button.head{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:14px;cursor:pointer}
+.card>button.head:focus-visible{outline:3px solid #1a73e8;outline-offset:-3px}
+.ribbon{height:6px;display:flex}.ribbon i{flex:1}
+.nm{font-weight:700;font-size:18px;line-height:1.25}
+.sub{font-size:13.5px;color:var(--mut)}
+.star{all:unset;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;cursor:pointer;color:var(--mut)}
+.star[aria-pressed=true]{color:#f5a400}
+.star svg{width:24px;height:24px}
+.lnr{display:flex;gap:4px}
+.det{display:none;padding:0 14px 16px;border-top:1px solid var(--line)}
+.card.open .det{display:block}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0}
+.fact{background:var(--card);border-radius:12px;padding:10px 12px}
+.fact b{display:block;font-size:12.5px;color:var(--mut);font-weight:500}
+.fact span{font-weight:700}
+.badge{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+.b-v{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.b-c{background:color-mix(in srgb,#1a73e8 15%,transparent);color:light-dark(#1557b0,#8ab4f8)}
+.b-e{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+ol.steps{list-style:none;margin:8px 0 14px;padding:0;position:relative}
+ol.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:8px 0;position:relative}
+ol.steps li::before{content:"";position:absolute;inset-inline-start:19px;top:42px;bottom:-8px;width:3px;background:var(--line)}
+ol.steps li:last-child::before{display:none}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);z-index:1}
+.ic svg{width:20px;height:20px}
+.ic.ln{background:var(--c);color:#fff;font:700 13px "Noto Sans JP",sans-serif;direction:ltr}
+.note{border-inline-start:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,transparent);padding:10px 12px;border-radius:10px;margin:10px 0;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:16px}
+/* map */
+.mapbox{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:light-dark(#f3f6f8,#12161b)}
+.mapbox svg{display:block;width:100%;height:min(72vh,640px);touch-action:none;cursor:grab}
+.mapbox .zm{position:absolute;inset-inline-end:10px;top:10px;display:grid;gap:6px}
+.mapbox .zm button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.mlab{font:500 11px "IBM Plex Sans Arabic",sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(#f3f6f8,#12161b);stroke-width:3px;pointer-events:none}
+.lab2{display:none}.z2 .lab2{display:inline}
+.pt{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0;font-size:13.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:22px;height:6px;border-radius:3px;display:inline-block}
+.info{margin-top:12px;background:var(--card);border-radius:16px;padding:14px;min-height:80px}
+/* lines */
+.lcard{border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;border-top:8px solid var(--c)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.op{background:var(--card);border-radius:16px;padding:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:start;vertical-align:top}
+td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* floating + sheet */
+.fab{position:fixed;inset-inline:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:30;max-width:520px;margin:0 auto;min-height:56px;border-radius:16px;border:0;background:#B6007A;color:#fff;font:700 17px "IBM Plex Sans Arabic",sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.fab svg{width:24px;height:24px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:41;max-height:90vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:18px max(5vw,16px) max(24px,env(safe-area-inset-bottom));display:none;max-width:760px;margin:0 auto}
+.sheet.on,.scrim.on{display:block}
+.sheet .x{position:sticky;top:0;float:inline-end;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.taxi{border:2px solid var(--ink);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+.taxi .big{font:700 clamp(20px,6vw,28px)/1.4 "Noto Sans JP",sans-serif;direction:ltr}
+.frm{display:grid;gap:10px}
+.frm label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.toast{position:fixed;bottom:88px;inset-inline:16px;max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;z-index:50;display:none;align-items:center;justify-content:space-between;gap:10px}
+.toast.on{display:flex}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:10px;min-height:38px;padding:0 12px;font:500 14px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.plan{border:2px solid var(--ink);border-radius:20px;padding:16px;margin-bottom:22px}
+.plan .frm label{color:var(--ink);font-weight:500;font-size:15px}
+.pres{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:500;min-height:32px}
+footer{border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference){.card .det{animation:op .2s ease}@keyframes op{from{opacity:0;transform:translateY(-4px)}}}
+@media(max-width:600px){table{font-size:13.5px}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <p class="mut small" style="margin:0">دليلنا الشخصي · طوكيو</p>
+    <h1>كيف نتحرك من الفندق وإليه</h1>
+    <p class="mut">اختر وجهة لترى المسار خطوة بخطوة: المحطة، والخط، والاتجاه، ووقت الرحلة، والسعر، وطريق العودة.</p>
+    <div class="hotel">
+      <div class="row" style="justify-content:space-between">
+        <div><b style="font-size:18px">Tabist GINZA</b> <span class="ja mut">Tabist銀座</span><br><span class="small mut" dir="ltr">7-17-7 Ginza, Chuo City, Tokyo 104-0061</span></div>
+        <a class="btn g" href="https://www.google.com/maps/search/?api=1&query=Tabist+GINZA+7-17-7+Ginza+Chuo+City+Tokyo" target="_blank" rel="noopener">الفندق على الخريطة</a>
+      </div>
+      <div class="chips" id="nearChips"></div>
+      <p class="small mut" style="margin:0">المسافات حسب موقع الفندق الرسمي: Tsukijishijo دقيقة واحدة، وHigashi-ginza خمس دقائق، وShimbashi اثنتا عشرة دقيقة مشيًا. محطة Ginza نحو تسع دقائق (حسب Hotels.com).</p>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="الأقسام">
+  <a class="tab" href="#dest" data-v="dest">الوجهات</a>
+  <a class="tab" href="#map" data-v="map">الخريطة</a>
+  <a class="tab" href="#lines" data-v="lines">خطوط القطارات</a>
+  <a class="tab" href="#pay" data-v="pay">الدفع والتذاكر</a>
+  <a class="tab" href="#basics" data-v="basics">أول مرة؟</a>
+</nav>
+
+<main>
+<section class="view band" id="v-dest"><div class="wrap">
+  <div class="plan" id="plan">
+    <h2 style="margin-bottom:4px">خطط رحلتك</h2>
+    <p class="small mut">اختر من أين ستنطلق وإلى أين تريد الذهاب، ثم اضغط «اعرض المسار».</p>
+    <div class="frm">
+      <label>من أين؟
+        <select id="pFrom"></select>
+        <input id="pFromT" placeholder="اكتب اسم المكان أو العنوان، مثل Tokyo Skytree" hidden>
+      </label>
+      <button class="btn" type="button" id="pSwap" style="justify-self:center;min-height:40px">⇅ اعكس الاتجاه</button>
+      <label>إلى أين؟
+        <select id="pTo"></select>
+        <input id="pToT" placeholder="اكتب اسم المكان أو العنوان، مثل teamLab Planets" hidden>
+      </label>
+      <button class="btn pri" type="button" id="pGo" style="min-height:52px;font-size:17px">اعرض المسار</button>
+    </div>
+    <div id="pOut" aria-live="polite"></div>
+  </div>
+  <h2 style="margin-top:8px">كل الوجهات</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="ابحث: شيبويا، Asakusa، 浅草…" aria-label="بحث عن وجهة">
+    <select id="flt" aria-label="تصفية" style="flex:0 1 160px"><option value="all">كل الوجهات</option><option value="fav">المفضلة فقط</option></select>
+    <button class="btn pri" id="addBtn" type="button">+ وجهة جديدة</button>
+  </div>
+  <p class="small mut">الأسعار للبالغ الواحد باتجاه واحد. <span class="badge b-v">مُتحقَّق</span> من جداول الأسعار الرسمية ومحرك بحث مسارات · <span class="badge b-c">محسوب</span> من جدول المسافات الرسمي · <span class="badge b-e">تقديري</span> راجعه في Google Maps.</p>
+  <div class="list" id="list"></div>
+  <details>
+    <summary>نسخ احتياطي واستعادة البيانات</summary>
+    <p class="small mut">تعديلاتك ومفضلتك تُحفظ تلقائيًا على هذا الجهاز وتبقى بعد تحديث الصفحة. لنقلها إلى جوال أخيك: انسخ النص من هنا والصقه عنده ثم اضغط «استيراد».</p>
+    <textarea id="io" aria-label="بيانات النسخ الاحتياطي" dir="ltr"></textarea>
+    <div class="acts"><button class="btn" id="exp" type="button">تجهيز النسخة ونسخها</button><button class="btn" id="imp" type="button">استيراد</button><button class="btn dan" id="rst" type="button">استعادة الوجهات الأصلية</button></div>
+    <p class="small" id="ioMsg" role="status"></p>
+  </details>
+</div></section>
+
+<section class="view band" id="v-map"><div class="wrap">
+  <h2>خريطة مبسطة للخطوط التي نستخدمها</h2>
+  <p class="mut small">هذا <b>مخطط تقريبي</b> وليس خريطة دقيقة: يوضح المواقع النسبية والخطوط المستخدمة في هذا الدليل فقط. اضغط أي نقطة لرؤية معلوماتها وفتحها في Google Maps، وكبّر بالأزرار أو اسحب للتحريك.</p>
+  <div class="mapbox"><svg id="map" viewBox="0 0 700 1020" role="img" aria-label="مخطط طوكيو"></svg>
+    <div class="zm"><button type="button" id="zin" aria-label="تكبير">+</button><button type="button" id="zout" aria-label="تصغير">−</button><button type="button" id="zre" aria-label="إعادة الضبط" style="font-size:15px">⟲</button></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="info" id="info" aria-live="polite"><span class="mut">اضغط نقطة على الخريطة.</span></div>
+  <div class="acts"><a class="btn g" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Tabist+GINZA+Tokyo">افتح Google Maps الكاملة</a></div>
+</div></section>
+
+<section class="view band" id="v-lines"><div class="wrap">
+  <h2>ثلاث شركات وشبكة واحدة</h2>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="op"><h3>JR East</h3><p class="small">قطارات فوق الأرض غالبًا، ومنها خط Yamanote الدائري. لها بوابات وتذاكر خاصة بها. ارتفعت أسعارها في 14 مارس 2026، وأقل سعر الآن ¥155 بالبطاقة.</p></div>
+    <div class="op"><h3>Tokyo Metro</h3><p class="small">9 خطوط مترو تحت الأرض، منها Hibiya وGinza وMarunouchi وChiyoda. أقل سعر ¥178 بالبطاقة.</p></div>
+    <div class="op"><h3>Toei Subway</h3><p class="small">4 خطوط مترو تديرها حكومة طوكيو، منها Oedo وAsakusa. أقل سعر ¥178 بالبطاقة، والأسعار ترتفع أسرع مع المسافة.</p></div>
+  </div>
+  <div class="note">بطاقة Suica أو PASMO تعمل على الشركات الثلاث وعلى Yurikamome. عند التبديل بين Tokyo Metro وToei تدفع أجرتين، لكن عادةً يُخصم منهما ¥70. أما التبديل إلى JR فيعني أجرة مستقلة تمامًا.</div>
+  <div id="lineCards"></div>
+</div></section>
+
+<section class="view band" id="v-pay"><div class="wrap">
+  <h2>كيف ندفع؟ (بدون Japan Rail Pass وبدون بطاقة مسبقة)</h2>
+  <div class="grid2">
+    <div class="op"><h3>Suica في محفظة الآيفون (Apple Wallet)</h3><p class="small">الخيار الأسهل: افتح Wallet ← أضف بطاقة ← Transit Card ← Suica، واشحنها بـ Apple Pay. بعدها المس الجوال على البوابة. بعض البطاقات الأجنبية قد ترفض الشحن، لذا جرّب قبل السفر واحمل معك بديلًا. يمكن استخدام PASMO بالطريقة نفسها.</p></div>
+    <div class="op"><h3>Welcome Suica (بطاقة للزوار)</h3><p class="small">بطاقة IC بلاستيكية للسياح، صالحة 28 يومًا ولا تحتاج إلى تأمين. تُشحن نقدًا من آلات المحطات.</p></div>
+    <div class="op"><h3>المس بطاقتك الائتمانية</h3><p class="small">تقبل كل محطات Toei Subway الدفع بلمس بطاقة Visa أو Mastercard مباشرة على بوابات خاصة. لكن Suica أبسط وتعمل في كل مكان.</p></div>
+    <div class="op"><h3>تذكرة ورقية</h3><p class="small">من آلة التذاكر، واختر اللغة الإنجليزية. أغلى بقليل من البطاقة، ولا تنفع إلا لرحلة واحدة.</p></div>
+  </div>
+  <h3 style="margin-top:18px">جدول الأسعار الرسمي (بالغ، باتجاه واحد)</h3>
+  <div class="grid2">
+    <table><thead><tr><th>Tokyo Metro</th><th>IC</th><th>تذكرة</th></tr></thead><tbody>
+      <tr><td>1–6 كم</td><td class="n">¥178</td><td class="n">¥180</td></tr><tr><td>7–11 كم</td><td class="n">¥209</td><td class="n">¥210</td></tr><tr><td>12–19 كم</td><td class="n">¥252</td><td class="n">¥260</td></tr><tr><td>20–27 كم</td><td class="n">¥293</td><td class="n">¥300</td></tr></tbody></table>
+    <table><thead><tr><th>Toei Subway</th><th>IC</th><th>تذكرة</th></tr></thead><tbody>
+      <tr><td>1–4 كم</td><td class="n">¥178</td><td class="n">¥180</td></tr><tr><td>5–9 كم</td><td class="n">¥220</td><td class="n">¥220</td></tr><tr><td>10–15 كم</td><td class="n">¥272</td><td class="n">¥280</td></tr><tr><td>16–21 كم</td><td class="n">¥325</td><td class="n">¥330</td></tr></tbody></table>
+  </div>
+  <h3 style="margin-top:18px">هل تستحق Tokyo Subway Ticket؟</h3>
+  <p>تذكرة غير محدودة لمدة 24 ساعة بـ ¥1,000، أو 48 ساعة بـ ¥1,500، أو 72 ساعة بـ ¥2,000. تشمل <b>Tokyo Metro وToei فقط</b>، ولا تشمل JR ولا Yurikamome. الرحلة الواحدة في هذا الدليل تكلف بين ¥178 و¥272، فتصبح التذكرة مربحة إذا ركبتم 5 رحلات مترو أو أكثر في اليوم. وفي الأيام الهادئة تكون Suica أوفر.</p>
+  <p class="small mut">آخر تحقق: نوفمبر 2026. الأسعار قد تتغير، والسعر الدقيق يظهر في Google Maps أو عند البوابة.</p>
+</div></section>
+
+<section class="view band" id="v-basics"><div class="wrap">
+  <h2>أساسيات لأول زيارة</h2>
+  <ol style="padding-inline-start:20px;display:grid;gap:10px">
+    <li><b>رقم المحطة هو أفضل صديق لك.</b> كل محطة لها حرف الخط ورقمها، مثل <span class="rd sm" style="--c:#B6007A">E18</span> لمحطة Tsukijishijo. ابحث عن الرقم بدل قراءة الاسم.</li>
+    <li><b>اختر الرصيف حسب اتجاه القطار.</b> اللافتات تكتب «方面» بعد اسم آخر المحطات أو أهمها. الطريقة الأضمن: انظر إلى الشاشة داخل القطار وتأكد من <b>اسم المحطة التالية</b> المذكور في كل مسار هنا.</li>
+    <li><b>المس البطاقة عند الدخول وعند الخروج.</b> البوابة تحسب الأجرة، ولا ترمِ التذكرة الورقية قبل الخروج.</li>
+    <li><b>المخارج مرقمة</b> (مثل A1 و3). اختر المخرج القريب من وجهتك من اللافتات الصفراء «出口».</li>
+    <li><b>الأسماء المتشابهة:</b> Tsukijishijo 築地市場 (خط Oedo، بجانب الفندق) غير Tsukiji 築地 (خط Hibiya). وHigashi-ginza 東銀座 غير Ginza 銀座. وفي أساكوسا توجد محطتان مختلفتان لخطي Asakusa وGinza.</li>
+    <li><b>آخر القطارات</b> تقريبًا حوالي منتصف الليل، ويختلف ذلك حسب الخط. تحقق من Google Maps إذا تأخرتما، أو استخدما التاكسي ببطاقة العنوان من زر «كيف أرجع الفندق؟».</li>
+    <li><b>ساعة الذروة</b> (من 7:30 إلى 9:30 صباحًا تقريبًا) زحام شديد. وبعض العربات مخصصة للنساء في أوقات محددة، وعليها علامة وردية.</li>
+  </ol>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap small mut">
+  <b>المصادر:</b>
+  <a href="https://tabist.co.jp/en/h/N13HTBG" target="_blank" rel="noopener">موقع Tabist GINZA الرسمي</a> ·
+  <a href="https://www.tokyometro.jp/lang_en/ticket/types/regular/index.html" target="_blank" rel="noopener">أسعار Tokyo Metro</a> ·
+  <a href="https://www.kotsu.metro.tokyo.jp/subway/fare/regular.html" target="_blank" rel="noopener">أسعار Toei</a> ·
+  <a href="https://www.kotsu.metro.tokyo.jp/eng/tickets/index.html" target="_blank" rel="noopener">تذاكر Toei / Tokyo Subway Ticket</a> ·
+  <a href="https://www.gotokyo.org/en/plan/getting-around/ic-card/index.html" target="_blank" rel="noopener">Go Tokyo: بطاقات IC</a> ·
+  <a href="https://www.jreast.co.jp/multi/en/" target="_blank" rel="noopener">JR East</a> ·
+  <a href="https://www.yurikamome.co.jp/en/" target="_blank" rel="noopener">Yurikamome</a> ·
+  <a href="https://ekitan.com/" target="_blank" rel="noopener">Ekitan (أوقات وأسعار المسارات)</a>
+  <p style="margin-top:8px">الأوقات تقريبية ولا تشمل الانتظار. تأكد دائمًا من المسار في Google Maps يوم الرحلة.</p>
+</div></footer>
+
+<button class="fab" id="fab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>كيف أرجع الفندق؟</button>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheetBack" role="dialog" aria-modal="true" aria-labelledby="bT">
+  <button class="x" type="button" data-close aria-label="إغلاق">✕</button>
+  <h2 id="bT">كيف أرجع الفندق؟</h2>
+  <a class="btn g" style="width:100%;min-height:52px" id="fromHere" target="_blank" rel="noopener">المسار من موقعي الحالي (Google Maps)</a>
+  <h3 style="margin-top:16px">أنا الآن في…</h3>
+  <select id="where" aria-label="اختر مكانك"></select>
+  <div id="whereOut" style="margin-top:10px"></div>
+  <h3 style="margin-top:16px">أو حسب الخط الذي أنا عليه</h3>
+  <div id="byLine"></div>
+  <div class="taxi">
+    <p class="small mut" style="margin:0">اعرضها على سائق التاكسي أو على أي موظف</p>
+    <div class="big">〒104-0061<br>東京都中央区銀座7-17-7<br>Tabist銀座</div>
+    <p class="ja" style="margin:6px 0">このホテルに行きたいです。</p>
+    <p class="small mut" style="margin:0">«أريد الذهاب إلى هذا الفندق» · هاتف الفندق: <span dir="ltr">03-6770-5565</span></p>
+    <div class="acts" style="justify-content:center"><button class="btn" type="button" id="cpAddr">نسخ العنوان</button><a class="btn" href="tel:+81367705565">اتصال بالفندق</a></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetEdit" role="dialog" aria-modal="true" aria-labelledby="eT">
+  <button class="x" type="button" data-close aria-label="إغلاق">✕</button>
+  <h2 id="eT">وجهة</h2>
+  <form class="frm" id="frm">
+    <label>الاسم بالعربية *<input name="ar" required></label>
+    <label>الاسم بالإنجليزية<input name="en" dir="ltr"></label>
+    <label>الاسم باليابانية<input name="ja" dir="ltr" class="ja"></label>
+    <label>وصف قصير<input name="area"></label>
+    <label>نص البحث في Google Maps (مثال: Tokyo Skytree)<input name="gq" dir="ltr"></label>
+    <label>الخطوط (رموز مفصولة بفواصل: E, H, A, G, M, C, JY, U)<input name="lines" dir="ltr"></label>
+    <label>محطة الانطلاق<input name="from"></label>
+    <label>الاتجاه<input name="dir"></label>
+    <label>محطة النزول<input name="to"></label>
+    <label>التبديل<input name="transfer"></label>
+    <label>عدد المحطات<input name="stops"></label>
+    <label>الوقت التقريبي<input name="time"></label>
+    <label>التكلفة التقريبية<input name="fare"></label>
+    <label>خطوات الذهاب (سطر لكل خطوة؛ ابدأ السطر بـ [E] أو [H] لتلوينه بلون الخط، أو [walk] للمشي)<textarea name="steps"></textarea></label>
+    <label>خطوات العودة<textarea name="back"></textarea></label>
+    <label>ملاحظات أو بدائل<textarea name="alt"></textarea></label>
+    <div class="acts"><button class="btn pri" type="submit">حفظ</button><button class="btn" type="button" data-close>إلغاء</button></div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="undo">تراجع</button></div>
+
+<script>
+{
+const LINES={
+ E:{en:'Toei Oedo Line',ja:'都営大江戸線',ar:'خط أوإيدو',c:'#B6007A',op:'Toei',d:'أقرب خط للفندق: محطة Tsukijishijo (E18) على بعد دقيقة واحدة. خط شبه دائري عميق تحت الأرض، ويصل مباشرة إلى Shinjuku وRoppongi وAkabanebashi (برج طوكيو) وShiodome (للوصول إلى أودايبا).'},
+ H:{en:'Tokyo Metro Hibiya Line',ja:'東京メトロ日比谷線',ar:'خط هيبيا',c:'#9CAEB7',op:'Tokyo Metro',d:'من Higashi-ginza (H10) على بعد 5 دقائق مشيًا. يصل مباشرة بلا تبديل إلى Akihabara (H16) وUeno (H18) شمالًا، وإلى Roppongi وEbisu جنوبًا.'},
+ A:{en:'Toei Asakusa Line',ja:'都営浅草線',ar:'خط أساكوسا',c:'#E85298',op:'Toei',d:'من Higashi-ginza (A11) أيضًا. يصل مباشرة إلى Asakusa (A18)، وتستمر بعض قطاراته إلى مطاري Haneda وNarita عبر خطوط Keikyu وKeisei.'},
+ JY:{en:'JR Yamanote Line',ja:'JR山手線',ar:'خط يامانوته',c:'#80C241',op:'JR East',d:'خط دائري يمر بـ Tokyo وAkihabara وUeno وIkebukuro وShinjuku وShibuya وHarajuku. أقرب محطة له Shimbashi (JY29) على بعد 12 دقيقة مشيًا. اتجاه 内回り يذهب نحو Tokyo وUeno، واتجاه 外回り نحو Shinagawa وShibuya. ليس دائمًا الخيار الأفضل لنا، فالمترو من محطاتنا القريبة يصل غالبًا أسرع وبلا مشي طويل.'},
+ G:{en:'Tokyo Metro Ginza Line',ja:'東京メトロ銀座線',ar:'خط غينزا',c:'#F39700',op:'Tokyo Metro',d:'من محطة Ginza (G09) أو Shimbashi (G08). يصل مباشرة إلى Shibuya وOmote-sando وAsakusa وUeno.'},
+ M:{en:'Tokyo Metro Marunouchi Line',ja:'東京メトロ丸ノ内線',ar:'خط مارونوتشي',c:'#E60012',op:'Tokyo Metro',d:'من محطة Ginza (M16). يصل إلى Tokyo Station بمحطة واحدة، وإلى Ikebukuro وShinjuku مباشرة.'},
+ C:{en:'Tokyo Metro Chiyoda Line',ja:'東京メトロ千代田線',ar:'خط تشيودا',c:'#00BB85',op:'Tokyo Metro',d:'نستخدمه للوصول إلى Meiji-jingumae〈Harajuku〉 (C03).'},
+ U:{en:'Yurikamome',ja:'ゆりかもめ',ar:'يوريكاموميه',c:'#1E64AF',op:'Yurikamome',d:'قطار آلي بلا سائق من Shimbashi إلى أودايبا عبر جسر Rainbow Bridge. تديره شركة مستقلة، وتقبل Suica وPASMO.'}
+};
+
+/* steps: [walk] [gate] [exit] [xfer] or a line code */
+const DEFAULTS=[
+{id:'shinjuku',ar:'شينجوكو',en:'Shinjuku',ja:'新宿',area:'ناطحات السحاب، ومبنى حكومة طوكيو، وكابوكيتشو، والتسوق.',gq:'Shinjuku Station, Tokyo',lat:35.6896,lng:139.7006,lines:['E'],
+ from:'Tsukijishijo 築地市場 (E18) · دقيقة مشيًا',dir:'六本木・都庁前方面 (Roppongi / Tochōmae) · المحطة التالية 汐留 Shiodome',to:'Shinjuku 新宿 (E27)',transfer:'لا يوجد',stops:'9 محطات',time:'≈ 22 دقيقة',fare:'¥272 IC · ¥280 تذكرة',src:'v',
+ steps:['[walk] امشِ دقيقة واحدة من الفندق إلى مدخل محطة Tsukijishijo 築地市場. انتبه: ليست محطة Tsukiji 築地 التابعة لخط Hibiya.','[gate] المس Suica عند البوابة واتبع اللافتات الأرجوانية «大江戸線».','[E] اركب القطار المتجه إلى 六本木・都庁前. يجب أن تكون المحطة التالية على الشاشة 汐留 Shiodome، وإذا كانت 勝どき Kachidoki فأنت في الاتجاه المعاكس.','[E] ابقَ في القطار 9 محطات وانزل في 新宿 Shinjuku (E27).','[exit] محطة Oedo عميقة جدًا. اصعد واتبع لافتات 出口 (المخارج) أو 都庁 لمبنى الحكومة.'],
+ back:['[E] في محطة 新宿 (E27) اركب القطار المتجه إلى 六本木・大門. يجب أن تكون المحطة التالية 代々木 Yoyogi.','[E] انزل بعد 9 محطات في 築地市場 Tsukijishijo (E18).','[walk] دقيقة واحدة مشيًا إلى الفندق.'],
+ alt:'لزيارة الجهة الشرقية (كابوكيتشو وShinjuku-sanchome): امشِ نحو 9 دقائق إلى محطة Ginza واركب خط Marunouchi الأحمر المتجه إلى 荻窪 Ogikubo. لم أتحقق من سعر هذا البديل، فراجعه في Google Maps.'},
+{id:'shibuya',ar:'شيبويا',en:'Shibuya',ja:'渋谷',area:'تقاطع شيبويا الشهير، وتمثال هاتشيكو، وShibuya Sky.',gq:'Shibuya Station, Tokyo',lat:35.6580,lng:139.7016,lines:['G'],
+ from:'Ginza 銀座 (G09) · نحو 9 دقائق مشيًا',dir:'渋谷方面 (Shibuya) · المحطة التالية 新橋 Shimbashi',to:'Shibuya 渋谷 (G01) · آخر محطة',transfer:'لا يوجد',stops:'8 محطات',time:'≈ 17 دقيقة (تقديري)',fare:'¥209 IC · ¥210 تذكرة',src:'c',
+ steps:['[walk] امشِ نحو 9 دقائق إلى محطة Ginza 銀座، ويمكنك استخدام أي مدخل عليه حرف G البرتقالي.','[gate] اتبع اللافتات البرتقالية «銀座線 Ginza Line».','[G] اركب القطار المتجه إلى 渋谷 Shibuya. يجب أن تكون المحطة التالية 新橋 Shimbashi.','[G] Shibuya هي آخر محطة على الخط، فلن تفوّتها، وتبعد 8 محطات.','[exit] للتقاطع الشهير وتمثال هاتشيكو اتبع لافتات «ハチ公口 Hachikō Exit».'],
+ back:['[G] من Shibuya اركب خط Ginza المتجه إلى 浅草 Asakusa. القطارات تبدأ من هذه المحطة.','[G] انزل في 銀座 Ginza (G09) بعد 8 محطات.','[walk] امشِ نحو 9 دقائق إلى الفندق.'],
+ alt:'إذا كنت قرب Shimbashi فاركب من محطة Shimbashi (G08) على بعد 12 دقيقة من الفندق: 7 محطات، ونحو 15 دقيقة، و¥178 بالبطاقة.'},
+{id:'akihabara',ar:'أكيهابارا',en:'Akihabara',ja:'秋葉原',area:'الإلكترونيات والأنمي والألعاب.',gq:'Akihabara Station, Tokyo',lat:35.6984,lng:139.7731,lines:['H'],
+ from:'Higashi-ginza 東銀座 (H10) · 5 دقائق مشيًا',dir:'北千住方面 (Kita-senju) · المحطة التالية 築地 Tsukiji',to:'Akihabara 秋葉原 (H16)',transfer:'لا يوجد',stops:'6 محطات',time:'≈ 11 دقيقة (تقديري)',fare:'¥178 IC · ¥180 تذكرة',src:'c',
+ steps:['[walk] امشِ 5 دقائق إلى محطة Higashi-ginza 東銀座.','[gate] في المحطة خطان: اتبع اللافتات الرمادية «日比谷線 Hibiya Line» (H)، وليس الوردية لخط Asakusa.','[H] اركب القطار المتجه إلى 北千住 Kita-senju. يجب أن تكون المحطة التالية 築地 Tsukiji.','[H] انزل بعد 6 محطات في 秋葉原 Akihabara (H16).','[exit] للمنطقة الإلكترونية اتبع لافتات «電気街 Electric Town» أو JR Akihabara.'],
+ back:['[H] من Akihabara (H16) اركب القطار المتجه إلى 中目黒 Naka-meguro. يجب أن تكون المحطة التالية 小伝馬町 Kodemmachō.','[H] انزل بعد 6 محطات في 東銀座 Higashi-ginza (H10).','[walk] امشِ 5 دقائق إلى الفندق.'],
+ alt:''},
+{id:'tokyo',ar:'محطة طوكيو',en:'Tokyo Station',ja:'東京駅',area:'مبنى المحطة التاريخي، وحي Marunouchi، والقصر الإمبراطوري، وقطارات الشينكانسن.',gq:'Tokyo Station',lat:35.6812,lng:139.7671,lines:['M'],
+ from:'Ginza 銀座 (M16) · نحو 9 دقائق مشيًا',dir:'池袋方面 (Ikebukuro) · المحطة التالية 東京 Tokyo',to:'Tokyo 東京 (M17)',transfer:'لا يوجد',stops:'محطة واحدة',time:'≈ دقيقتان في القطار + 9 دقائق مشي',fare:'¥178 IC · ¥180 تذكرة',src:'c',
+ steps:['[walk] امشِ نحو 9 دقائق إلى محطة Ginza 銀座.','[gate] اتبع اللافتات الحمراء «丸ノ内線 Marunouchi Line» (M).','[M] اركب القطار المتجه إلى 池袋 Ikebukuro. المحطة التالية مباشرة هي 東京 Tokyo، فانزل فيها.','[exit] اتبع لافتات «丸の内 Marunouchi» للمبنى التاريخي والقصر الإمبراطوري، أو «JR線» لقطارات JR.'],
+ back:['[M] من Tokyo (M17) اركب خط Marunouchi المتجه إلى 荻窪 Ogikubo، وانزل بعد محطة واحدة في 銀座 Ginza.','[walk] امشِ نحو 9 دقائق إلى الفندق.'],
+ alt:'بديل عبر JR: امشِ 12 دقيقة إلى Shimbashi 新橋، ثم اركب JR Yamanote المتجه إلى 東京・上野 (اتجاه 内回り). المحطة التالية 有楽町 Yūrakuchō، ثم Tokyo. محطتان، ونحو 3 إلى 4 دقائق، و¥155 بالبطاقة.'},
+{id:'ueno',ar:'أوينو',en:'Ueno',ja:'上野',area:'حديقة أوينو والمتاحف وحديقة الحيوان وسوق Ameyoko.',gq:'Ueno Station, Tokyo',lat:35.7138,lng:139.7773,lines:['H'],
+ from:'Higashi-ginza 東銀座 (H10) · 5 دقائق مشيًا',dir:'北千住方面 (Kita-senju) · المحطة التالية 築地 Tsukiji',to:'Ueno 上野 (H18)',transfer:'لا يوجد',stops:'8 محطات',time:'≈ 15 دقيقة',fare:'¥178 IC · ¥180 تذكرة',src:'v',
+ steps:['[walk] امشِ 5 دقائق إلى Higashi-ginza 東銀座.','[gate] اتبع اللافتات الرمادية «日比谷線 Hibiya Line».','[H] اركب القطار المتجه إلى 北千住 Kita-senju. يجب أن تكون المحطة التالية 築地 Tsukiji.','[H] انزل بعد 8 محطات في 上野 Ueno (H18).','[exit] اتبع لافتات «上野公園 Ueno Park» للحديقة والمتاحف، أو «アメ横 Ameyoko» للسوق.'],
+ back:['[H] من Ueno (H18) اركب القطار المتجه إلى 中目黒 Naka-meguro. يجب أن تكون المحطة التالية 仲御徒町 Naka-okachimachi.','[H] انزل بعد 8 محطات في 東銀座 Higashi-ginza.','[walk] امشِ 5 دقائق إلى الفندق.'],
+ alt:''},
+{id:'asakusa',ar:'أساكوسا',en:'Asakusa',ja:'浅草',area:'معبد Sensō-ji، وبوابة Kaminarimon، وشارع Nakamise.',gq:'Kaminarimon, Asakusa, Tokyo',lat:35.7110,lng:139.7966,lines:['A'],
+ from:'Higashi-ginza 東銀座 (A11) · 5 دقائق مشيًا',dir:'押上方面 (Oshiage) · المحطة التالية 宝町 Takarachō',to:'Asakusa 浅草 (A18)',transfer:'لا يوجد',stops:'7 محطات (القطارات السريعة تتخطى بعضها لكنها تتوقف في Asakusa)',time:'≈ 11 دقيقة',fare:'¥220 IC · ¥220 تذكرة',src:'v',
+ steps:['[walk] امشِ 5 دقائق إلى Higashi-ginza 東銀座.','[gate] اتبع اللافتات الوردية «浅草線 Asakusa Line» (A)، وليس الرمادية لخط Hibiya.','[A] اركب القطار المتجه إلى 押上 Oshiage. قد تظهر على الشاشة وجهات أبعد مثل 京成高砂 أو 成田空港، وهذا طبيعي. المهم أن تكون المحطة التالية 宝町 Takarachō.','[A] انزل في 浅草 Asakusa (A18).','[exit] اتبع لافتات «雷門 Kaminarimon» للوصول إلى البوابة الحمراء والمعبد.'],
+ back:['[A] من محطة Asakusa لخط Asakusa اركب القطار المتجه إلى 西馬込 Nishi-magome أو 泉岳寺 Sengakuji أو 羽田空港 Haneda. يجب أن تكون المحطة التالية 蔵前 Kuramae.','[A] انزل في 東銀座 Higashi-ginza (A11).','[walk] امشِ 5 دقائق إلى الفندق.'],
+ alt:'في أساكوسا محطتان مختلفتان: محطة خط Asakusa (A18)، ومحطة خط Ginza (G19). بديل عبر خط Ginza من محطة Ginza مباشرة: 7.1 كم، ونحو 18 دقيقة، و¥209 بالبطاقة.'},
+{id:'harajuku',ar:'هاراجوكو',en:'Harajuku',ja:'原宿',area:'شارع Takeshita، ومعبد Meiji Jingu، وشارع Omotesando.',gq:'Takeshita Street, Harajuku, Tokyo',lat:35.6702,lng:139.7050,lines:['G','C'],
+ from:'Ginza 銀座 (G09) · نحو 9 دقائق مشيًا',dir:'渋谷方面 ثم 代々木上原方面',to:'Meiji-jingumae〈Harajuku〉 明治神宮前〈原宿〉 (C03)',transfer:'تبديل واحد في Omote-sando 表参道 من Ginza إلى Chiyoda',stops:'7 + 1 محطات',time:'≈ 20–25 دقيقة (تقديري)',fare:'¥209 IC · ¥210 تذكرة',src:'c',
+ steps:['[walk] امشِ نحو 9 دقائق إلى محطة Ginza 銀座.','[G] اركب خط Ginza البرتقالي المتجه إلى 渋谷 Shibuya. يجب أن تكون المحطة التالية 新橋 Shimbashi.','[G] انزل بعد 7 محطات في 表参道 Omote-sando (G02).','[xfer] التبديل: لا تخرج من البوابات. ابحث عن اللافتات الخضراء «千代田線 Chiyoda Line» وانزل بالسلالم أو السلم المتحرك إلى الطابق الأسفل، ويستغرق ذلك نحو 3 إلى 4 دقائق. اختر الرصيف المكتوب عليه «代々木上原方面 Yoyogi-uehara».','[C] اركب محطة واحدة فقط وانزل في 明治神宮前〈原宿〉 Meiji-jingumae (C03).','[exit] المخرج 2 قريب من شارع Takeshita ومحطة JR Harajuku، ومنها تمشي إلى معبد Meiji Jingu.'],
+ back:['[C] من Meiji-jingumae (C03) اركب خط Chiyoda المتجه إلى 北千住 Kita-senju أو 綾瀬 Ayase، وانزل بعد محطة واحدة في 表参道 Omote-sando.','[xfer] اتبع اللافتات البرتقالية «銀座線» إلى الرصيف المكتوب عليه «浅草方面 Asakusa».','[G] انزل بعد 7 محطات في 銀座 Ginza، ثم امشِ نحو 9 دقائق إلى الفندق.'],
+ alt:'بديل بلا تبديل: انزل من خط Ginza في Omote-sando وامشِ نحو 12 دقيقة على شارع Omotesando الجميل إلى هاراجوكو (المدة تقديرية).'},
+{id:'ikebukuro',ar:'إكيبوكورو',en:'Ikebukuro',ja:'池袋',area:'Sunshine City وشارع Otome Road والتسوق.',gq:'Ikebukuro Station, Tokyo',lat:35.7295,lng:139.7109,lines:['M'],
+ from:'Ginza 銀座 (M16) · نحو 9 دقائق مشيًا',dir:'池袋方面 (Ikebukuro) · المحطة التالية 東京 Tokyo',to:'Ikebukuro 池袋 (M25) · آخر محطة',transfer:'لا يوجد',stops:'9 محطات',time:'≈ 19 دقيقة',fare:'¥209 IC · ¥210 تذكرة',src:'v',
+ steps:['[walk] امشِ نحو 9 دقائق إلى محطة Ginza 銀座.','[gate] اتبع اللافتات الحمراء «丸ノ内線 Marunouchi Line» (M).','[M] اركب القطار المتجه إلى 池袋 Ikebukuro. يجب أن تكون المحطة التالية 東京 Tokyo.','[M] Ikebukuro هي آخر محطة وتبعد 9 محطات.','[exit] محطة Ikebukuro ضخمة. لـ Sunshine City اتبع لافتات «東口 East Exit».'],
+ back:['[M] من Ikebukuro اركب خط Marunouchi. القطارات تبدأ من هنا متجهة إلى 荻窪 Ogikubo.','[M] انزل بعد 9 محطات في 銀座 Ginza (M16).','[walk] امشِ نحو 9 دقائق إلى الفندق.'],
+ alt:''},
+{id:'ginza',ar:'قينزا',en:'Ginza',ja:'銀座',area:'شارع التسوق الفاخر، وتقاطع Ginza 4-chome، ومسرح Kabukiza.',gq:'Ginza 4-chome crossing, Tokyo',lat:35.6717,lng:139.7650,lines:[],
+ from:'من باب الفندق مشيًا',dir:'—',to:'تقاطع Ginza 4-chome 銀座四丁目',transfer:'لا يوجد',stops:'—',time:'≈ 10–12 دقيقة مشيًا (تقديري)',fare:'مجانًا مشيًا',src:'e',
+ steps:['[walk] امشِ شمالًا باتجاه محطة Higashi-ginza ومسرح Kabukiza 歌舞伎座، ثم اتجه غربًا في شارع Harumi-dōri 晴海通り حتى تقاطع Ginza 4-chome الشهير.','[exit] الشوارع الكبيرة مثل Chūō-dōri 中央通り تُغلق للسيارات في عطلة نهاية الأسبوع غالبًا، فتصبح ممشى للمشاة.'],
+ back:['[walk] من تقاطع Ginza 4-chome امشِ شرقًا في شارع Harumi-dōri مرورًا بمسرح Kabukiza، ثم جنوبًا إلى الفندق.'],
+ alt:'إذا كنتما متعبين: من Higashi-ginza اركب خط Hibiya محطة واحدة إلى Ginza بسعر ¥178.'},
+{id:'tsukiji',ar:'سوق تسوكيجي الخارجي',en:'Tsukiji Outer Market',ja:'築地場外市場',area:'أكشاك المأكولات البحرية والسوشي والإفطار الياباني.',gq:'Tsukiji Outer Market, Tokyo',lat:35.6655,lng:139.7705,lines:[],
+ from:'من باب الفندق مشيًا',dir:'—',to:'Tsukiji Outer Market',transfer:'لا يوجد',stops:'—',time:'≈ 5 دقائق مشيًا',fare:'مجانًا مشيًا',src:'v',
+ steps:['[walk] السوق على بعد نحو 5 دقائق مشيًا من الفندق، فافتح المسار في Google Maps للمشي.','[exit] السوق بجانب محطة Tsukiji 築地 (خط Hibiya). هذه ليست محطة فندقنا Tsukijishijo 築地市場، فلا تخلط بينهما.','[exit] كثير من المحلات تفتح صباحًا وتغلق مبكرًا. اذهبوا في الصباح، وتحققوا من أيام الإغلاق.'],
+ back:['[walk] امشوا نحو 5 دقائق إلى الفندق.'],
+ alt:''},
+{id:'tower',ar:'برج طوكيو',en:'Tokyo Tower',ja:'東京タワー',area:'البرج الأحمر الشهير وإطلالته على المدينة.',gq:'Tokyo Tower',lat:35.6586,lng:139.7454,lines:['E'],
+ from:'Tsukijishijo 築地市場 (E18) · دقيقة مشيًا',dir:'六本木・都庁前方面 · المحطة التالية 汐留 Shiodome',to:'Akabanebashi 赤羽橋 (E21)',transfer:'لا يوجد',stops:'3 محطات',time:'≈ 6 دقائق في القطار + 5 دقائق مشي (تقديري)',fare:'¥178 IC · ¥180 تذكرة',src:'c',
+ steps:['[walk] امشِ دقيقة واحدة إلى Tsukijishijo 築地市場.','[E] اركب خط Oedo المتجه إلى 六本木・都庁前. يجب أن تكون المحطة التالية 汐留 Shiodome.','[E] انزل بعد 3 محطات في 赤羽橋 Akabanebashi (E21).','[exit] اتبع لافتات «東京タワー Tokyo Tower» وامشِ نحو 5 دقائق، والبرج ظاهر أمامك.'],
+ back:['[E] من Akabanebashi (E21) اركب القطار المتجه إلى 大門・両国 (Daimon / Ryōgoku). يجب أن تكون المحطة التالية 大門 Daimon.','[E] انزل بعد 3 محطات في 築地市場 Tsukijishijo.','[walk] امشِ دقيقة واحدة إلى الفندق.'],
+ alt:''},
+{id:'odaiba',ar:'أودايبا',en:'Odaiba',ja:'お台場',area:'جسر Rainbow Bridge، وتمثال Gundam، ومراكز التسوق على الواجهة البحرية.',gq:'Daiba Station, Tokyo',lat:35.6255,lng:139.7756,lines:['U'],
+ from:'Shimbashi 新橋 (U01) · 12 دقيقة مشيًا',dir:'豊洲方面 (Toyosu) · المحطة التالية 汐留 Shiodome',to:'Daiba 台場 (U07) أو Odaiba-kaihinkōen (U06)',transfer:'لا يوجد',stops:'6 محطات إلى Daiba',time:'≈ 14 دقيقة في القطار + 12 دقيقة مشي',fare:'¥325 IC · ¥330 تذكرة (إلى Daiba)',src:'v',
+ steps:['[walk] امشِ 12 دقيقة إلى محطة Shimbashi 新橋، واتبع لافتات «ゆりかもめ Yurikamome» الزرقاء. محطتها مرتفعة ومنفصلة عن محطة JR.','[gate] المس Suica عند بوابة Yurikamome، فهي شركة مستقلة وتقبل البطاقة.','[U] اركب القطار المتجه إلى 豊洲 Toyosu. اجلس في العربة الأولى لرؤية الجسر، فالقطار بلا سائق.','[U] انزل في お台場海浜公園 Odaiba-kaihinkōen (U06) للشاطئ، أو في 台場 Daiba (U07) لمراكز التسوق وتمثال Gundam.'],
+ back:['[U] من Daiba اركب القطار المتجه إلى 新橋 Shimbashi. يجب أن تكون المحطة التالية お台場海浜公園.','[U] انزل في آخر محطة، 新橋 Shimbashi.','[walk] امشِ 12 دقيقة إلى الفندق، أو اركب خط Asakusa محطة واحدة إلى Higashi-ginza ثم امشِ 5 دقائق.'],
+ alt:'بديل بمشي أقل: خط Oedo من Tsukijishijo محطة واحدة إلى 汐留 Shiodome، ثم اخرج واتبع اللافتات إلى محطة Yurikamome في Shiodome (U02). السعر هنا أجرتان منفصلتان، فراجعه في Google Maps.'}
+];
+
+/* map points (approx. coordinates) */
+const P={
+ hotel:[35.6677,139.7662,'Tabist GINZA','Tabist銀座','الفندق','hotel'],
+ tsukijishijo:[35.6650,139.7671,'Tsukijishijo','築地市場','تسوكيجي-شيجو','near','E18'],
+ higashiginza:[35.6694,139.7671,'Higashi-ginza','東銀座','هيغاشي-غينزا','near','H10 · A11'],
+ shimbashi:[35.6663,139.7583,'Shimbashi','新橋','شيمباشي','near','JY29 · G08 · A10 · U01'],
+ ginza:[35.6717,139.7650,'Ginza','銀座','قينزا','near','G09 · M16 · H09'],
+ shinjuku:[35.6896,139.7006,'Shinjuku','新宿','شينجوكو','dest','E27 · JY17'],
+ shibuya:[35.6580,139.7016,'Shibuya','渋谷','شيبويا','dest','G01 · JY20'],
+ akihabara:[35.6984,139.7731,'Akihabara','秋葉原','أكيهابارا','dest','H16 · JY03'],
+ tokyo:[35.6812,139.7671,'Tokyo','東京','محطة طوكيو','dest','M17 · JY01'],
+ ueno:[35.7138,139.7773,'Ueno','上野','أوينو','dest','H18 · G16 · JY05'],
+ asakusa:[35.7107,139.7967,'Asakusa','浅草','أساكوسا','dest','A18 · G19'],
+ harajuku:[35.6690,139.7045,'Meiji-jingumae 〈Harajuku〉','明治神宮前','هاراجوكو','dest','C03 · JY19'],
+ ikebukuro:[35.7295,139.7109,'Ikebukuro','池袋','إكيبوكورو','dest','M25 · JY13'],
+ tsukiji:[35.6655,139.7705,'Tsukiji Outer Market','築地場外市場','سوق تسوكيجي','dest','قرب Tsukiji H11'],
+ tower:[35.6586,139.7454,'Tokyo Tower','東京タワー','برج طوكيو','dest','Akabanebashi E21'],
+ odaiba:[35.6255,139.7756,'Daiba','台場','أودايبا','dest','U07'],
+ omotesando:[35.6653,139.7123,'Omote-sando','表参道','أوموتيساندو','st','G02 · C04'],
+ akabanebashi:[35.6550,139.7438,'Akabanebashi','赤羽橋','أكابانيباشي','st','E21'],
+ roppongi:[35.6641,139.7314,'Roppongi','六本木','روبونغي','st','E23 · H04'],
+ shiodome:[35.6630,139.7600,'Shiodome','汐留','شيودومي','st','E19 · U02']
+};
+const R=(a,b)=>[a,b];
+const LP={
+ E:[[35.6650,139.7671],[35.6630,139.7600],[35.6567,139.7547],[35.6550,139.7438],[35.6547,139.7372],[35.6641,139.7314],[35.6728,139.7240],[35.6800,139.7140],[35.6830,139.7020],[35.6896,139.7006]],
+ H:[[35.6717,139.7650],[35.6694,139.7671],[35.6680,139.7720],[35.6745,139.7775],[35.6800,139.7800],[35.6866,139.7826],[35.6907,139.7780],[35.6984,139.7731],[35.7072,139.7765],[35.7138,139.7773]],
+ A:[[35.6663,139.7583],[35.6694,139.7671],[35.6755,139.7717],[35.6820,139.7740],[35.6866,139.7826],[35.6922,139.7848],[35.6974,139.7864],[35.7036,139.7907],[35.7107,139.7967]],
+ G:[[35.6717,139.7650],[35.6663,139.7583],[35.6703,139.7499],[35.6736,139.7414],[35.6770,139.7370],[35.6728,139.7240],[35.6705,139.7178],[35.6653,139.7123],[35.6580,139.7016]],
+ M:[[35.6717,139.7650],[35.6812,139.7671],[35.6860,139.7660],[35.6950,139.7670],[35.7003,139.7646],[35.7070,139.7600],[35.7078,139.7518],[35.7171,139.7369],[35.7254,139.7303],[35.7295,139.7109]],
+ C:[[35.6653,139.7123],[35.6690,139.7045]],
+ U:[[35.6663,139.7583],[35.6630,139.7600],[35.6533,139.7621],[35.6481,139.7593],[35.6403,139.7690],[35.6298,139.7787],[35.6255,139.7756]],
+ JY:[[35.6812,139.7671],[35.6750,139.7630],[35.6663,139.7583],[35.6555,139.7570],[35.6457,139.7476],[35.6285,139.7387],[35.6197,139.7286],[35.6262,139.7235],[35.6339,139.7157],[35.6467,139.7101],[35.6580,139.7016],[35.6702,139.7027],[35.6830,139.7020],[35.6896,139.7006],[35.7012,139.7000],[35.7128,139.7038],[35.7212,139.7066],[35.7295,139.7109],[35.7318,139.7286],[35.7334,139.7393],[35.7365,139.7470],[35.7381,139.7608],[35.7320,139.7668],[35.7278,139.7710],[35.7206,139.7781],[35.7138,139.7773],[35.7075,139.7748],[35.6984,139.7731],[35.6918,139.7709],[35.6812,139.7671]]
+};
+
+/* ---------- state ---------- */
+const KEY='tokyoGuide.v1';
+let st={custom:[],over:{},del:[],fav:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=()=>DEFAULTS.filter(d=>!st.del.includes(d.id)).map(d=>Object.assign({},d,st.over[d.id]||{})).concat(st.custom);
+const HOTEL='Tabist GINZA, 7-17-7 Ginza, Chuo City, Tokyo';
+const gDir=(o,d)=>'https://www.google.com/maps/dir/?api=1'+(o?'&origin='+encodeURIComponent(o):'')+'&destination='+encodeURIComponent(d)+'&travelmode=transit';
+const gPlace=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+
+const I={
+ walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13" cy="4" r="2"/><path d="M10 22l2-7 3 3v6M8 13l2-5 4 1 3 4M10 8l-3 2-1 4"/></svg>',
+ gate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>',
+ exit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v16h-6M4 12h11M11 8l4 4-4 4"/></svg>',
+ xfer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/></svg>',
+ starO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/></svg>'
+};
+const rd=(code,sm)=>{const L=LINES[code];return `<span class="rd${sm?' sm':''}" style="--c:${L?L.c:'#888'}">${esc(code)}</span>`};
+function stepHTML(s){
+ const m=/^\[([A-Za-z]+)\]\s*/.exec(s);let tag=m?m[1]:'',txt=m?s.slice(m[0].length):s;
+ let ic;
+ if(LINES[tag])ic=`<span class="ic ln" style="--c:${LINES[tag].c}">${esc(tag)}</span>`;
+ else ic=`<span class="ic">${I[tag.toLowerCase()]||I.exit}</span>`;
+ return `<li>${ic}<div>${esc(txt)}</div></li>`;
+}
+const srcB={v:'<span class="badge b-v">مُتحقَّق</span>',c:'<span class="badge b-c">محسوب</span>',e:'<span class="badge b-e">تقديري</span>'};
+
+/* ---------- list ---------- */
+const $=id=>document.getElementById(id);
+let open=null;
+function renderList(){
+ const q=$('q').value.trim().toLowerCase(),f=$('flt').value;
+ const items=all().filter(d=>(f!=='fav'||st.fav.includes(d.id))&&(!q||[d.ar,d.en,d.ja,d.area].join(' ').toLowerCase().includes(q)));
+ if(!items.length){$('list').innerHTML=`<div class="empty">${f==='fav'?'لا توجد وجهات مفضلة بعد. اضغط النجمة على أي وجهة.':'لا توجد نتائج. جرّب اسمًا آخر أو أضف وجهة جديدة.'}</div>`;return}
+ $('list').innerHTML=items.map(d=>{
+  const ln=(d.lines||[]).filter(c=>LINES[c]);const fav=st.fav.includes(d.id);
+  const rib=ln.length?ln.map(c=>`<i style="background:${LINES[c].c}"></i>`).join(''):'<i style="background:var(--line)"></i>';
+  const gq=d.gq||d.en||d.ar;
+  return `<article class="card${open===d.id?' open':''}" data-id="${esc(d.id)}">
+  <div class="ribbon">${rib}</div>
+  <div style="display:flex;align-items:center">
+   <button class="head" type="button" aria-expanded="${open===d.id}" data-tog>
+    <span class="lnr">${ln.length?ln.map(c=>rd(c)).join(''):`<span class="ic">${I.walk}</span>`}</span>
+    <span><span class="nm">${esc(d.ar)}</span> <span class="sub" dir="ltr">${esc(d.en)} <span class="ja">${esc(d.ja)}</span></span><br><span class="sub">${esc(d.time||'')}${d.fare?' · '+esc(d.fare):''}</span></span>
+   </button>
+   <button class="star" type="button" aria-pressed="${fav}" aria-label="مفضلة" data-fav>${fav?I.star:I.starO}</button>
+  </div>
+  <div class="det">
+   ${d.area?`<p class="mut" style="margin-top:12px">${esc(d.area)}</p>`:''}
+   <div class="facts">
+    <div class="fact"><b>1 · محطة الانطلاق</b><span>${esc(d.from||'—')}</span></div>
+    <div class="fact"><b>2 · الخط</b><span>${ln.length?ln.map(c=>esc(LINES[c].en)+' <span class="ja mut">'+esc(LINES[c].ja)+'</span>').join(' ← '):'مشيًا'}</span></div>
+    <div class="fact"><b>3 · الاتجاه الصحيح</b><span>${esc(d.dir||'—')}</span></div>
+    <div class="fact"><b>4 · انزل في</b><span>${esc(d.to||'—')}</span></div>
+    <div class="fact"><b>5 · تبديل؟</b><span>${esc(d.transfer||'—')}</span></div>
+    <div class="fact"><b>6 · عدد المحطات</b><span>${esc(d.stops||'—')}</span></div>
+    <div class="fact"><b>7 · الوقت التقريبي</b><span>${esc(d.time||'—')}</span></div>
+    <div class="fact"><b>8 · التكلفة للشخص</b><span>${esc(d.fare||'—')}</span>${srcB[d.src]||srcB.e}</div>
+   </div>
+   <h3>الذهاب خطوة بخطوة</h3>
+   <ol class="steps">${(d.steps||[]).map(stepHTML).join('')||'<li><span class="ic">'+I.exit+'</span><div class="mut">لا توجد خطوات بعد. افتح المسار في Google Maps.</div></li>'}</ol>
+   <div class="acts"><a class="btn g" target="_blank" rel="noopener" href="${esc(gDir(HOTEL,gq))}">9 · المسار في Google Maps</a><a class="btn" target="_blank" rel="noopener" href="${esc(gPlace(gq))}">الموقع على الخريطة</a></div>
+   <h3 style="margin-top:16px">10 · العودة إلى الفندق</h3>
+   <ol class="steps">${(d.back||[]).map(stepHTML).join('')}</ol>
+   <div class="acts"><a class="btn g" target="_blank" rel="noopener" href="${esc(gDir(gq,HOTEL))}">مسار العودة في Google Maps</a></div>
+   ${d.alt?`<div class="note">${esc(d.alt)}</div>`:''}
+   <div class="acts" style="border-top:1px solid var(--line);padding-top:12px;margin-top:14px"><button class="btn" type="button" data-edit>تعديل</button><button class="btn dan" type="button" data-del>حذف</button></div>
+  </div></article>`}).join('');
+}
+$('q').addEventListener('input',renderList);$('flt').addEventListener('change',renderList);
+$('list').addEventListener('click',e=>{
+ const card=e.target.closest('.card');if(!card)return;const id=card.dataset.id;
+ if(e.target.closest('[data-tog]')){open=open===id?null:id;renderList();if(open)document.querySelector(`.card[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest'})}
+ else if(e.target.closest('[data-fav]')){st.fav=st.fav.includes(id)?st.fav.filter(x=>x!==id):st.fav.concat(id);save();renderList()}
+ else if(e.target.closest('[data-edit]'))openEdit(id);
+ else if(e.target.closest('[data-del]')){
+  const b=e.target.closest('[data-del]');
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='حذف'}},3500);return}
+  const prev=JSON.stringify(st);
+  if(DEFAULTS.some(d=>d.id===id))st.del.push(id);else st.custom=st.custom.filter(d=>d.id!==id);
+  st.fav=st.fav.filter(x=>x!==id);save();renderList();fillWhere();drawMap();
+  toast('تم حذف الوجهة',()=>{st=JSON.parse(prev);save();renderList();fillWhere();drawMap()});
+ }
+});
+
+/* ---------- edit ---------- */
+let editId=null;
+function openEdit(id){
+ editId=id;const d=id?all().find(x=>x.id===id):{};const f=$('frm');
+ $('eT').textContent=id?'تعديل وجهة':'وجهة جديدة';
+ ['ar','en','ja','area','gq','from','dir','to','transfer','stops','time','fare','alt'].forEach(k=>f[k].value=d[k]||'');
+ f.lines.value=(d.lines||[]).join(', ');f.steps.value=(d.steps||[]).join('\n');f.back.value=(d.back||[]).join('\n');
+ sheet('sheetEdit');
+}
+$('addBtn').addEventListener('click',()=>openEdit(null));
+$('frm').addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;const v=k=>f[k].value.trim();
+ const o={};['ar','en','ja','area','gq','from','dir','to','transfer','stops','time','fare','alt'].forEach(k=>o[k]=v(k));
+ o.lines=v('lines').split(/[,،\s]+/).map(s=>s.toUpperCase()).filter(c=>LINES[c]);
+ o.steps=f.steps.value.split('\n').map(s=>s.trim()).filter(Boolean);o.back=f.back.value.split('\n').map(s=>s.trim()).filter(Boolean);
+ if(!o.gq)o.gq=o.en||o.ar;
+ if(editId&&DEFAULTS.some(d=>d.id===editId)){o.src='e';st.over[editId]=o}
+ else if(editId){const i=st.custom.findIndex(d=>d.id===editId);st.custom[i]=Object.assign(st.custom[i],o)}
+ else{o.id='c'+Date.now();o.src='e';st.custom.push(o);open=o.id}
+ save();closeSheets();renderList();fillWhere();toast('تم الحفظ على هذا الجهاز');
+});
+
+/* ---------- backup ---------- */
+$('exp').addEventListener('click',async()=>{$('io').value=JSON.stringify(st);try{await navigator.clipboard.writeText($('io').value);$('ioMsg').textContent='تم النسخ. الصقه في الجهاز الآخر.'}catch(e){$('io').select();$('ioMsg').textContent='النص جاهز في المربع. حدّده وانسخه يدويًا.'}});
+$('imp').addEventListener('click',()=>{try{const s=JSON.parse($('io').value);if(!s||!Array.isArray(s.custom)||!Array.isArray(s.fav))throw 0;st={custom:s.custom,over:s.over||{},del:s.del||[],fav:s.fav};save();renderList();fillWhere();drawMap();$('ioMsg').textContent='تم الاستيراد.'}catch(e){$('ioMsg').textContent='النص غير صالح.'}});
+$('rst').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى: ستُحذف تعديلاتك ووجهاتك الجديدة';return}const prev=JSON.stringify(st);st={custom:[],over:{},del:[],fav:st.fav};save();renderList();fillWhere();drawMap();delete b.dataset.sure;b.textContent='استعادة الوجهات الأصلية';toast('تمت الاستعادة',()=>{st=JSON.parse(prev);save();renderList();fillWhere();drawMap()})});
+
+/* ---------- trip planner ---------- */
+function fillPlan(){
+ const ds=all().map(d=>`<option value="d:${esc(d.id)}">${esc(d.ar)} · ${esc(d.en)}</option>`).join('');
+ const keepF=$('pFrom').value,keepT=$('pTo').value;
+ $('pFrom').innerHTML=`<option value="here">📍 موقعي الحالي (GPS)</option><option value="hotel">الفندق Tabist GINZA</option><optgroup label="الوجهات">${ds}</optgroup><option value="other">مكان آخر… (اكتب الاسم)</option>`;
+ $('pTo').innerHTML=`<option value="">— اختر الوجهة —</option><option value="hotel">الفندق Tabist GINZA</option><optgroup label="الوجهات">${ds}</optgroup><option value="other">مكان آخر… (اكتب الاسم)</option>`;
+ if([...$('pFrom').options].some(o=>o.value===keepF))$('pFrom').value=keepF;else $('pFrom').value='hotel';
+ if([...$('pTo').options].some(o=>o.value===keepT))$('pTo').value=keepT;
+ syncPlan();
+}
+function syncPlan(){$('pFromT').hidden=$('pFrom').value!=='other';$('pToT').hidden=$('pTo').value!=='other';if($('pTo').value==='here')$('pTo').value=''}
+$('pFrom').addEventListener('change',()=>{syncPlan();if($('pFrom').value==='other')$('pFromT').focus()});
+$('pTo').addEventListener('change',()=>{syncPlan();if($('pTo').value==='other')$('pToT').focus()});
+$('pSwap').addEventListener('click',()=>{
+ const f=$('pFrom').value,t=$('pTo').value,ft=$('pFromT').value,tt2=$('pToT').value;
+ if(f==='here'){toast('«موقعي الحالي» يكون نقطة انطلاق فقط');return}
+ $('pFrom').value=t||'hotel';$('pTo').value=f;$('pFromT').value=tt2;$('pToT').value=ft;syncPlan();
+});
+function pt(v,txt){
+ if(v==='here')return{q:'',name:'موقعك الحالي'};
+ if(v==='hotel')return{q:HOTEL,name:'الفندق',hotel:true};
+ if(v==='other'){const t=txt.trim();return t?{q:t+(/tokyo|東京|طوكيو/i.test(t)?'':', Tokyo'),name:t}:null}
+ if(v.startsWith('d:')){const d=all().find(x=>x.id===v.slice(2));return d?{q:d.gq||d.en||d.ar,name:d.ar,d}:null}
+ return null;
+}
+$('pGo').addEventListener('click',()=>{
+ const a=pt($('pFrom').value,$('pFromT').value),b=pt($('pTo').value,$('pToT').value),o=$('pOut');
+ if(!a){o.innerHTML='<p class="note">اكتب اسم المكان الذي ستنطلق منه.</p>';return}
+ if(!b){o.innerHTML='<p class="note">اختر الوجهة أو اكتب اسمها.</p>';return}
+ if(a.q===b.q){o.innerHTML='<p class="note">نقطة الانطلاق والوجهة نفس المكان.</p>';return}
+ const link=gDir(a.q,b.q);
+ let h=`<div class="pres"><h3>من ${esc(a.name)} إلى ${esc(b.name)}</h3>`;
+ let steps=null;
+ if(a.hotel&&b.d)steps={s:b.d.steps,d:b.d,t:'الخطوات من الفندق'};
+ else if(b.hotel&&a.d)steps={s:a.d.back,d:a.d,t:'خطوات العودة إلى الفندق'};
+ if(steps){
+  const d=steps.d,ln=(d.lines||[]).filter(c=>LINES[c]);
+  h+=`<div class="facts"><div class="fact"><b>الخط</b><span>${ln.length?ln.map(c=>rd(c,1)+' '+esc(LINES[c].en)).join(' ← '):'مشيًا'}</span></div><div class="fact"><b>الوقت</b><span>${esc(d.time||'—')}</span></div><div class="fact"><b>التكلفة</b><span>${esc(d.fare||'—')}</span>${srcB[d.src]||srcB.e}</div><div class="fact"><b>تبديل؟</b><span>${esc(d.transfer||'—')}</span></div></div><h3>${steps.t}</h3><ol class="steps">${(steps.s||[]).map(stepHTML).join('')}</ol>`;
+  h+=`<a class="btn g" style="width:100%" target="_blank" rel="noopener" href="${esc(link)}">افتح المسار في Google Maps</a>`;
+ }else{
+  h+=`<p>${a.q===''?'سيفتح Google Maps ويحدد موقعك تلقائيًا (اسمح له بالوصول إلى الموقع)، ثم يعرض لك':'سيعرض لك Google Maps'} مسار القطار: أي خط تركب، وفي أي اتجاه، وأين تنزل، والوقت والسعر.</p>
+  <a class="btn g" style="width:100%;min-height:52px" target="_blank" rel="noopener" href="${esc(link)}">افتح المسار في Google Maps</a>
+  <p class="small mut" style="margin-top:10px">نصيحة: في Google Maps اختر أيقونة القطار 🚆 إن لم تكن مختارة، ثم اضغط المسار لترى المحطات بالتفصيل. انتبه لاسم الاتجاه واسم المحطة التالية.</p>`;
+  if(b.hotel)h+=`<p class="small">إذا كنت على أحد خطوطنا فاضغط الزر الوردي «كيف أرجع الفندق؟» في الأسفل لترى أين تنزل.</p>`;
+ }
+ o.innerHTML=h+'</div>';o.scrollIntoView({block:'nearest',behavior:'smooth'});
+});
+
+/* ---------- toast ---------- */
+let undoFn=null,tt;
+function toast(t,u){$('toastT').textContent=t;undoFn=u||null;$('undo').style.display=u?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)}
+$('undo').addEventListener('click',()=>{undoFn&&undoFn();$('toast').classList.remove('on')});
+
+/* ---------- sheets ---------- */
+function sheet(id){$('scrim').classList.add('on');$(id).classList.add('on');$(id).scrollTop=0;$(id).querySelector('input,select,a,button:not(.x)')?.focus()}
+function closeSheets(){document.querySelectorAll('.sheet.on,.scrim.on').forEach(x=>x.classList.remove('on'))}
+$('scrim').addEventListener('click',closeSheets);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheets));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+
+/* ---------- back to hotel ---------- */
+$('fromHere').href=gDir('',HOTEL);
+$('fab').addEventListener('click',()=>sheet('sheetBack'));
+function fillWhere(){if($('pFrom').options.length)fillPlan();
+ $('where').innerHTML='<option value="">— اختر المكان أو المحطة —</option>'+all().map(d=>`<option value="${esc(d.id)}">${esc(d.ar)} · ${esc(d.en)}</option>`).join('');
+ $('whereOut').innerHTML='';
+}
+$('where').addEventListener('change',()=>{
+ const d=all().find(x=>x.id===$('where').value);
+ if(!d){$('whereOut').innerHTML='';return}
+ $('whereOut').innerHTML=`<ol class="steps">${(d.back||[]).map(stepHTML).join('')}</ol><a class="btn g" target="_blank" rel="noopener" href="${esc(gDir(d.gq||d.en||d.ar,HOTEL))}">المسار من ${esc(d.ar)} في Google Maps</a>`;
+});
+const BYLINE=[
+ ['E','انزل في 築地市場 Tsukijishijo (E18)، ثم دقيقة واحدة مشيًا. تأكد من الاتجاه الذي يمر بالمحطة.'],
+ ['H','انزل في 東銀座 Higashi-ginza (H10)، ثم 5 دقائق مشيًا.'],
+ ['A','انزل في 東銀座 Higashi-ginza (A11)، ثم 5 دقائق مشيًا.'],
+ ['G','انزل في 銀座 Ginza (G09)، ثم نحو 9 دقائق مشيًا، أو بدّل إلى خط Hibiya المتجه إلى 北千住 ونزولًا بعد محطة واحدة في Higashi-ginza.'],
+ ['M','انزل في 銀座 Ginza (M16)، ثم نحو 9 دقائق مشيًا.'],
+ ['JY','انزل في 新橋 Shimbashi (JY29)، ثم 12 دقيقة مشيًا. من الشمال (Tokyo/Ueno) خذ اتجاه 外回り، ومن الغرب (Shibuya/Shinjuku) خذ اتجاه 内回り المتجه إلى 品川・東京.'],
+ ['U','انزل في آخر محطة 新橋 Shimbashi، ثم 12 دقيقة مشيًا.']
+];
+$('byLine').innerHTML=BYLINE.map(([c,t])=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)">${rd(c,1)}<div><b>${esc(LINES[c].en)}</b><br><span class="small">${esc(t)}</span></div></div>`).join('');
+$('cpAddr').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('〒104-0061 東京都中央区銀座7-17-7 Tabist銀座');e.target.textContent='تم النسخ'}catch(x){e.target.textContent='انسخه من الشاشة'}});
+
+/* ---------- near chips ---------- */
+$('nearChips').innerHTML=[['E18','E','Tsukijishijo 築地市場','دقيقة'],['H10','H','Higashi-ginza 東銀座','5 د'],['A11','A','Higashi-ginza 東銀座','5 د'],['JY29','JY','Shimbashi 新橋','12 د']].map(([n,c,t,m])=>`<span class="chip"><span class="rd sm" style="--c:${LINES[c].c}">${n}</span>${esc(t)} · ${m}</span>`).join('');
+
+/* ---------- lines ---------- */
+$('lineCards').innerHTML=['E','H','A','JY','G','M','C','U'].map(c=>{const L=LINES[c];return `<div class="lcard" style="--c:${L.c}"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">${rd(c)}<div><h3 style="margin:0">${esc(L.en)}</h3><span class="ja mut">${esc(L.ja)}</span> · <span class="mut">${esc(L.ar)} · ${esc(L.op)}</span></div></div><p style="margin:0">${esc(L.d)}</p></div>`}).join('');
+$('legend').innerHTML=['E','H','A','G','M','C','JY','U'].map(c=>`<span><i style="background:${LINES[c].c}"></i>${esc(LINES[c].en.replace('Tokyo Metro ','').replace('Toei ',''))}</span>`).join('')+'<span><i style="background:#111;height:12px;width:12px;border-radius:50%"></i>الفندق</span>';
+
+/* ---------- map ---------- */
+const svg=$('map');const X=g=>(g-139.692)/0.110*700,Y=a=>(35.742-a)/0.130*1020;
+let vb={x:0,y:0,w:700,h:1020};
+function setVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);svg.classList.toggle('z2',vb.w<330);const k=vb.w/700;svg.style.setProperty('--k',k);svg.querySelectorAll('[data-s]').forEach(n=>n.setAttribute('transform',`translate(${n.dataset.x} ${n.dataset.y}) scale(${Math.max(k,.28)})`))}
+function drawMap(){
+ const pl=Object.entries(LP).map(([c,pts])=>`<polyline points="${pts.map(p=>X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join(' ')}" fill="none" stroke="${LINES[c].c}" stroke-width="${c==='JY'?5:6}" stroke-linejoin="round" stroke-linecap="round" opacity="${c==='JY'?.75:.95}"/>`).join('');
+ const water=`<path d="M560 1020 L560 880 Q600 830 660 860 L700 850 L700 1020Z" fill="light-dark(#d7e8f3,#13263a)"/><text x="610" y="990" class="mlab" style="font-size:13px">خليج طوكيو</text>`;
+ const pts=Object.entries(P).map(([k,p])=>{
+  const x=X(p[1]).toFixed(1),y=Y(p[0]).toFixed(1),t=p[5];
+  const shape=t==='hotel'?`<rect x="-10" y="-10" width="20" height="20" rx="4" fill="#111" stroke="#fff" stroke-width="3"/><path d="M-5 2 0-4 5 2v4h-10z" fill="#fff"/>`:t==='dest'?`<circle r="9" fill="#fff" stroke="#111" stroke-width="4"/>`:`<circle r="6" fill="#fff" stroke="#555" stroke-width="3"/>`;
+  const lab=`<text x="0" y="${t==='hotel'?-16:-13}" text-anchor="middle" class="mlab ${t==='near'||t==='st'?'lab2':''}" style="font-size:${t==='hotel'?14:12}px;font-weight:${t==='st'?500:700}">${esc(p[4])}</text>`;
+  return `<g class="pt" data-k="${k}" data-s data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="${esc(p[4])}"><circle r="22" fill="transparent"/>${shape}${lab}</g>`}).join('');
+ svg.innerHTML=water+pl+pts;setVB();
+}
+function showInfo(k){
+ const p=P[k];const d=all().find(x=>x.id===k);
+ const q=p[2]+(p[5]==='hotel'?' Tokyo':' Station, Tokyo');const gq=p[5]==='hotel'?HOTEL:(d&&d.gq)||q;
+ $('info').innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b style="font-size:18px">${esc(p[4])}</b><br><span dir="ltr">${esc(p[2])}</span> · <span class="ja">${esc(p[3])}</span>${p[6]?`<br><span class="small mut" dir="ltr">${esc(p[6])}</span>`:''}</div></div>
+ ${d?`<p class="small" style="margin-top:8px">${esc(d.time||'')} · ${esc(d.fare||'')}</p>`:''}
+ <div class="acts"><a class="btn g" target="_blank" rel="noopener" href="${esc(gPlace(gq))}">فتح في Google Maps</a>${p[5]!=='hotel'?`<a class="btn" target="_blank" rel="noopener" href="${esc(gDir(HOTEL,gq))}">من الفندق</a><a class="btn" target="_blank" rel="noopener" href="${esc(gDir(gq,HOTEL))}">إلى الفندق</a>`:''}${d?`<button class="btn pri" type="button" data-go="${esc(d.id)}">المسار المفصل</button>`:''}</div>`;
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.pt');if(g&&!moved)showInfo(g.dataset.k)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.pt');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showInfo(g.dataset.k)}});
+$('info').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){open=b.dataset.go;location.hash='dest';renderList();setTimeout(()=>document.querySelector(`.card[data-id="${CSS.escape(open)}"]`)?.scrollIntoView({block:'start'}),50)}});
+function zoom(f,cx,cy){const nw=Math.min(700,Math.max(120,vb.w*f)),nh=nw*1020/700;cx??=vb.x+vb.w/2;cy??=vb.y+vb.h/2;vb={x:cx-(cx-vb.x)*nw/vb.w,y:cy-(cy-vb.y)*nh/vb.h,w:nw,h:nh};clamp();setVB()}
+function clamp(){vb.x=Math.min(Math.max(vb.x,-50),750-vb.w);vb.y=Math.min(Math.max(vb.y,-50),1070-vb.h)}
+$('zin').addEventListener('click',()=>zoom(.6));$('zout').addEventListener('click',()=>zoom(1/.6));
+$('zre').addEventListener('click',()=>{vb={x:0,y:0,w:700,h:1020};setVB()});
+let drag=null,moved=false;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y};moved=false});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),s=Math.max(vb.w/r.width,vb.h/r.height);const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6){moved=true;svg.setPointerCapture?.(e.pointerId)}if(moved){vb.x=drag.vx-dx*s;vb.y=drag.vy-dy*s;clamp();setVB()}});
+const endDrag=()=>{drag=null;setTimeout(()=>moved=false,0)};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.2:1/1.2)},{passive:false});
+
+/* ---------- routing ---------- */
+const VIEWS=['dest','map','lines','pay','basics'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'dest';VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.v===v));if(v==='map'&&!svg.childNodes.length)drawMap()}
+addEventListener('hashchange',route);
+
+renderList();fillWhere();fillPlan();drawMap();route();
+}
+</script>
+</body>
+</html>
